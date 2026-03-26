@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>ใบเสร็จ</title>
+
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+<style>
+body {
+    margin: 0;
+    background: #ffeef5;
+    display: flex;
+    justify-content: center;
+}
+
+/* 🔒 ล็อกขนาดมือถือ */
+.wrapper {
+    width: 360px;
+}
+
+/* ใบเสร็จ */
+.receipt {
+    background: #fff;
+    padding: 10px;
+    border-radius: 12px;
+    border: 2px dashed pink;
+    box-sizing: border-box;
+}
+
+/* ตอนแคป */
+.capture .receipt {
+    border: none;
+}
+
+h2 {
+    text-align: center;
+    font-size: 16px;
+}
+
+/* input */
+input {
+    width: 100%;
+    padding: 6px;
+    margin: 4px 0;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+/* ตาราง */
+table {
+    width: 100%;
+    font-size: 11px;
+    border-collapse: collapse;
+}
+
+th, td {
+    border-bottom: 1px solid #ddd;
+    padding: 3px;
+    text-align: center;
+}
+
+td input {
+    width: 100%;
+    padding: 4px;
+    font-size: 11px;
+}
+
+/* ปุ่มลบ */
+.delete {
+    background: red;
+    color: white;
+    border: none;
+}
+
+/* รวม */
+.total {
+    text-align: right;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+/* QR */
+.qr {
+    text-align: center;
+    margin-top: 10px;
+}
+
+.qr img {
+    width: 110px;
+}
+
+/* ปุ่ม */
+.btn {
+    width: 360px;
+    padding: 12px;
+    margin-top: 8px;
+    border: none;
+    font-size: 15px;
+}
+
+.add { background: #ff85c1; color: white; }
+.save { background: #ff4da6; color: white; }
+
+</style>
+</head>
+
+<body>
+
+<div id="app" class="wrapper">
+
+<div id="receipt" class="receipt">
+
+<h2>🧾 ใบเสร็จ</h2>
+
+<input id="ref">
+<input id="name" placeholder="ชื่อลูกค้า">
+<input id="datetime">
+
+<p style="font-size:12px;">ผู้รับผิดชอบ: TRSXNX</p>
+
+<table>
+<thead>
+<tr>
+<th>ลำดับ</th>
+<th>รายการ</th>
+<th>หน่วย</th>
+<th>จำนวน</th>
+<th></th>
+</tr>
+</thead>
+<tbody id="body"></tbody>
+</table>
+
+<div class="total">
+รวม: <span id="sum">0</span> บาท
+</div>
+
+<div class="qr">
+    <div>สแกนจ่าย</div>
+    <img src="https://img2.pic.in.th/IMG_2915dd4293f549fe901d.jpeg">
+    <div>TRSXNX</div>
+</div>
+
+</div>
+
+<button class="btn add" onclick="addRow()">เพิ่มรายการ</button>
+<button class="btn save" onclick="savePNG()">บันทึก PNG</button>
+
+</div>
+
+<script>
+
+function generateRef(){
+    document.getElementById("ref").value =
+    "TRS" + Math.floor(100000 + Math.random()*900000);
+}
+
+function setDateTime(){
+    document.getElementById("datetime").value =
+    new Date().toLocaleString("th-TH");
+}
+
+let count = 0;
+
+function addRow(){
+    count++;
+    let row = document.createElement("tr");
+
+    row.innerHTML = `
+    <td>${count}</td>
+    <td><input></td>
+    <td><input></td>
+    <td><input type="number" value="0" oninput="calc()"></td>
+    <td><button class="delete" onclick="this.parentElement.parentElement.remove();calc()">x</button></td>
+    `;
+
+    document.getElementById("body").appendChild(row);
+}
+
+function calc(){
+    let sum = 0;
+    document.querySelectorAll("tbody input[type='number']").forEach(n=>{
+        sum += Number(n.value);
+    });
+    document.getElementById("sum").innerText = sum;
+}
+
+// ⭐ แคปแบบคม + ไม่ล้น
+function savePNG(){
+
+    document.getElementById("app").classList.add("capture");
+
+    html2canvas(document.getElementById("receipt"),{
+        scale: 2,   // คมขึ้น
+        useCORS: true
+    }).then(canvas=>{
+        let link = document.createElement("a");
+        link.download = "receipt.png";
+        link.href = canvas.toDataURL();
+        link.click();
+
+        document.getElementById("app").classList.remove("capture");
+    });
+}
+
+generateRef();
+setDateTime();
+addRow();
+
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
